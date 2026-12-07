@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- EDIT HERE: browser tab title + the text Google shows under your link -->
+  <title>Panendra Ommina - Unity Game Developer</title>
+  <meta name="description" content="Portfolio of Panendra Ommina, Unity developer building gameplay mechanics and systems for mobile games.">
+
+  <!-- Fonts (to change fonts: see README, "Change the fonts") -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="panendraommina.jpg">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Runs before the page draws: applies the saved theme (no flash) and
+       marks that JavaScript works (so scroll-reveal only hides things when it can show them) -->
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      if (localStorage.getItem("theme") === "light") document.documentElement.classList.add("light");
+    } catch (e) {}
+  </script>
+  <!-- If script.js can't load, un-hide the scroll-reveal content -->
+  <script src="script.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body>
+
+  <!-- ============ HEADER: name, photo, intro, menu ============ -->
+  <header>
+    <div class="intro">
+      <h1>Panendra Ommina</h1>
+      <img class="avatar" src="panendraommina.jpg" alt="Panendra Ommina" width="120" height="120">
+      <p>
+        I'm a Unity developer who builds gameplay mechanics and systems,
+        and I've shipped games working in teams.
+      </p>
+      <a href="https://1drv.ms/b/c/c8e7e4be54f84925/IQBzHVjjrfqkSY7jC2-4b6rEAf6SQhkHn6IBN7TfFQyTZHk?e=3KIJ1N" class="btn" target="_blank" rel="noopener">RESUME</a>
+    </div>
+
+    <nav>
+      <a href="#games">Games</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <button id="theme-toggle" type="button">Light mode</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ GAMES ============ -->
+    <!-- To add a game: copy one whole <article>...</article> block (see README) -->
+    <section id="games">
+      <h2>Games</h2>
+      <div class="card-grid">
+
+        <!-- ---------- GAME: E-JET ---------- -->
+        <article class="reveal">
+          <h3>E-JET</h3>
+          <iframe class="video"
+            src="https://www.youtube.com/embed/mfz2f2s99vA"
+            title="E-JET gameplay video"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+          <p>Escape from rockets for survival.</p>
+          <div class="card-actions">
+            <a href="https://single-mark-desk.itch.io/e-jet" class="btn" target="_blank" rel="noopener">Play Game</a>
+            <button class="btn btn-outline" type="button" data-open="ejet-breakdown">View breakdown</button>
+          </div>
+
+          <dialog id="ejet-breakdown" class="breakdown">
+            <button class="close-btn" type="button" aria-label="Close">✕</button>
+            <h3>E-JET: Breakdown</h3>
+
+            <h4>Goal</h4>
+            <p>A one-touch arcade game about surviving homing rockets.</p>
+
+            <h4>My role</h4>
+            <p>Solo: code, 2D art, music.</p>
+
+            <h4>Systems I built</h4>
+            <ul>
+              <li>Wrote all gameplay code in Unity C#.</li>
+              <li>Made the 2D art assets in Inkscape.</li>
+              <li>Made the music in Bosca Ceoil.</li>
+            </ul>
+          </dialog>
+        </article>
+
+        <!-- ---------- GAME: Da-war ---------- -->
+        <article class="reveal">
+          <h3>Da-war</h3>
+          <iframe class="video"
+            src="https://www.youtube.com/embed/CrNbZX2vmVk"
+            title="Da-war gameplay video"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+          <p>A 2D version of the traditional Ludo board game.</p>
+          <div class="card-actions">
+            <a href="https://single-mark-desk.itch.io/da-war" class="btn" target="_blank" rel="noopener">Play Game</a>
+            <button class="btn btn-outline" type="button" data-open="dawar-breakdown">View breakdown</button>
+          </div>
+
+          <dialog id="dawar-breakdown" class="breakdown">
+            <button class="close-btn" type="button" aria-label="Close">✕</button>
+            <h3>Da-war: Breakdown</h3>
+
+            <h4>Goal</h4>
+            <p>A 2D digital version of the traditional Ludo board game.</p>
+
+            <h4>My role</h4>
+            <p>Programmer: all gameplay in Unity C#. 2D assets designed in Figma.</p>
+
+            <h4>Systems I built</h4>
+            <ul>
+              <li>Programmed all gameplay in Unity C#.</li>
+            </ul>
+          </dialog>
+        </article>
+
+        <!-- ---------- GAME: REBOUND ---------- -->
+        <article class="reveal">
+          <h3>REBOUND</h3>
+          <iframe class="video"
+            src="https://www.youtube.com/embed/TaoZuNrTU3g"
+            title="REBOUND gameplay video"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+          <p>A 2.5D maze game</p>
+          <div class="card-actions">
+            <a href="https://single-mark-desk.itch.io/rebound" class="btn" target="_blank" rel="noopener">Play Game</a>
+            <button class="btn btn-outline" type="button" data-open="rebound-breakdown">View breakdown</button>
+          </div>
+
+          <dialog id="rebound-breakdown" class="breakdown">
+            <button class="close-btn" type="button" aria-label="Close">✕</button>
+            <h3>REBOUND: Breakdown</h3>
+
+            <h4>Goal</h4>
+            <p>Make a 2.5D ball scrolling game</p>
+
+            <h4>My role</h4>
+            <p>Programmer: written the code by me</p>
+
+            <h4>Systems I built</h4>
+            <ul>
+              <li>Programmed all gameplay in Unity C#.</li>
+              <li>programmed the settings</li>
+              <li>took care of the entire game code </li> 
+            </ul>
+          </dialog>
+        </article>
+      </div>
+    </section>
+
+
+    <!-- ============ SKILLS ============ -->
+    <!-- To add a skill: add one <li>Skill</li> line -->
+    <section id="skills" class="reveal">
+      <h2>Skills</h2>
+      <ul>
+        <li>Unity</li>
+        <li>C#</li>
+        <li>Inkscape</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- ============ CONTACT / FOOTER ============ -->
+  <footer id="contact" class="reveal">
+    <h2>Contact</h2>
+    <div class="contact-links">
+      <a href="mailto:panendraommina@gmail.com">panendraommina@gmail.com</a>
+      <a href="https://github.com/PANENDRAOMMINA" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/panendra-ommina-9bb6b6184/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="footer-bottom">
+      © <span id="year"></span> Panendra Ommina ·
+      <a href="#" id="back-to-top">Back to top</a>
+    </p>
+  </footer>
+
+</body>
+</html>

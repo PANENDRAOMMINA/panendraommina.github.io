@@ -1,0 +1,350 @@
+/* =========================================================
+   CONTROL PANEL — change these values to restyle the whole site
+   ========================================================= */
+:root {
+  /* Colours (dark theme) */
+  --accent: #FF5722;       /* big headings (h1, h2) on the page background */
+  --accent-text: #FF8A65;  /* links on the page background (lighter, so it stays readable) */
+  --accent-strong: #BF360C;/* buttons, skill pills, text on cards (darker, so white text reads) */
+  --bg: #303841;           /* page background */
+  --text: #EFE8DD;         /* page text */
+  --card-bg: #EFE8DD;      /* game card background */
+  --card-text: #303841;    /* game card text */
+
+  /* Fonts (must match the Google Fonts link in index.html) */
+  --font-heading: 'Michroma', sans-serif;
+  --font-body: 'Roboto', sans-serif;
+
+  /* Shape and spacing */
+  --radius: 8px;           /* roundness of cards, images, pills */
+  --space: 24px;           /* padding around sections */
+  --max-width: 1100px;     /* how wide the content gets on big screens */
+  --card-min: 300px;       /* smallest card width before cards stack */
+}
+
+/* Light theme: used when the toggle is on (class goes on <html>) */
+html.light {
+  --accent: #BF360C;
+  --accent-text: #BF360C;
+  --bg: #EFE8DD;
+  --text: #303841;
+  --card-bg: #ffffff;
+  --card-text: #303841;
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+h1, h2 {
+  color: var(--accent);
+}
+
+h1 { font-size: clamp(1.5rem, 6vw, 3rem); }
+h2 { font-size: clamp(1.5rem, 5vw, 2.25rem); }
+
+a {
+  color: var(--accent-text);
+}
+
+article a:not(.btn),
+.breakdown a:not(.btn) {
+  color: var(--accent-strong);
+}
+
+header, main, footer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.intro {
+  max-width: 600px;
+}
+
+.avatar {
+  width: 120px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  animation: float 3s ease-in-out infinite;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+#theme-toggle {
+  background: none;
+  border: 0;
+  color: var(--accent-text);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* =========================================================
+   GAME CARDS
+   ========================================================= */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
+  gap: var(--space);
+}
+
+article {
+  background-color: var(--card-bg);
+  color: var(--card-text);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+
+/* Only on devices with a real mouse: on phones a tap would leave the card stuck up */
+@media (hover: hover) {
+  article:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+article h3 {
+  color: var(--card-text);
+}
+
+article img,
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+.btn {
+  display: inline-block;
+  background-color: var(--accent-strong);
+  color: #fff;
+  padding: 8px 16px;
+  border: 2px solid var(--accent-strong);
+  border-radius: 4px;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn:hover {
+  background-color: transparent;
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+  transform: translateY(-2px);
+}
+
+/* Buttons sitting on a light card */
+article .btn:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn-outline,
+article .btn-outline {
+  background-color: transparent;
+  color: var(--accent-strong);
+}
+
+.btn-outline:hover,
+article .btn-outline:hover {
+  background-color: var(--accent-strong);
+  color: #fff;
+}
+
+/* =========================================================
+   BREAKDOWN POP-UP
+   ========================================================= */
+.breakdown {
+  max-width: 600px;
+  width: 90%;
+  max-height: 85vh;
+  background: var(--card-bg);
+  color: var(--card-text);
+  border: 0;
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.breakdown::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.breakdown[open] {
+  animation: modalIn 0.25s ease-out;
+}
+
+.breakdown h4 {
+  color: var(--accent-strong);
+  margin-bottom: 4px;
+}
+
+.close-btn {
+  float: right;
+  background: none;
+  border: 0;
+  font-size: 1.25rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* =========================================================
+   SKILLS
+   ========================================================= */
+#skills ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+#skills li {
+  background-color: var(--accent-strong);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+#skills li:hover {
+  animation: wiggle 0.4s ease-in-out;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.footer-bottom {
+  margin-top: 32px;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* =========================================================
+   SCROLL REVEAL — elements with class="reveal" fade up into view
+   (only hidden when JavaScript is running, so content never stays invisible)
+   ========================================================= */
+.js .reveal {
+  opacity: 0;
+  translate: 0 24px;   /* separate from transform, so hover lift still works */
+  transition: opacity 0.6s ease-out, translate 0.6s ease-out;
+}
+
+.js .reveal.visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Cards need both the reveal and the hover-lift transitions */
+.js article.reveal {
+  transition: opacity 0.6s ease-out, translate 0.6s ease-out,
+              transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(4deg); }
+  75%      { transform: rotate(-4deg); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* =========================================================
+   PHONES (600px wide or less)
+   ========================================================= */
+@media (max-width: 600px) {
+  :root {
+    --space: 16px;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  nav {
+    gap: 8px;
+    margin-left: -8px;
+    flex-wrap: wrap;
+  }
+
+  nav a,
+  #theme-toggle {
+    padding: 12px 8px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION — respects the visitor's OS setting
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    translate: none;
+  }
+}
