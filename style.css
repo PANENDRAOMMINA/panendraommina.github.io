@@ -250,6 +250,43 @@ article .btn-outline:hover {
 }
 
 /* =========================================================
+   EDUCATION
+   ========================================================= */
+.edu-item {
+  border-left: 3px solid var(--accent-text);
+  padding-left: 16px;
+  margin-bottom: var(--space);
+}
+
+.edu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.edu-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.edu-date {
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.edu-sub {
+  margin: 4px 0;
+  font-weight: 700;
+}
+
+.edu-item ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+/* =========================================================
    SKILLS
    ========================================================= */
 #skills ul {
