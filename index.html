@@ -36,7 +36,7 @@
       <img class="avatar" src="panendraommina.jpg" alt="Panendra Ommina" width="120" height="120">
       <p>
         I'm a gameplay programmer who builds mechanics and core systems in Unity and C#:
-        grid-based puzzles, upgrade systems and homing enemies. I've made games solo,
+        grid-based puzzles, physics shots and enemy waves. I've made games solo,
         in small teams, and during an internship at Caden Games.
       </p>
       <a href="https://1drv.ms/b/c/c8e7e4be54f84925/IQBzHVjjrfqkSY7jC2-4b6rEAf6SQhkHn6IBN7TfFQyTZHk?e=3KIJ1N" class="btn" target="_blank" rel="noopener">RESUME</a>
@@ -72,7 +72,7 @@
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen></iframe>
-          <p>A 2D grid-based puzzle game.</p>
+          <p>A 2D grid-based puzzle game: push boxes, ride arrows, avoid pits.</p>
           <div class="card-actions">
             <a href="https://1drv.ms/u/c/c8e7e4be54f84925/IQADDA3G_3D8T7zanAR01BNGATKEJts-mHxIrj-viT84hAI?e=8Vvm5D" class="btn" target="_blank" rel="noopener" title="Android game file">Download APK</a>
             <button class="btn btn-outline" type="button" data-open="herekitty-breakdown">View breakdown</button>
@@ -83,28 +83,72 @@
             <h3>HERE KITTY!: Breakdown</h3>
 
             <h4>Goal</h4>
-            <p>A 2D puzzle game built around a grid. I built the gameplay mechanics and the core systems behind them.</p>
+            <p>A 2D mobile puzzle game: swipe to move, push boxes, ride conveyor arrows and avoid pits to reach the goal in as few steps as possible.</p>
 
             <h4>My role</h4>
-            <p>Programmer in a team of 4: gameplay and core systems in Unity C#.</p>
+            <p>Programmer in a team of 4: I wrote all the gameplay scripts myself in Unity C#: the grid system, every mechanic on top of it, and the scene and audio managers. Mentored by SMU Guildhall professor Squirrel Eiserloh.</p>
 
-            <h4>Systems I built</h4>
+            <h4>How the grid works</h4>
             <ul>
-              <li>Wrote the gameplay system.</li>
-              <li>Built the grid system that the whole game runs on.</li>
-              <li>Wrote the scene manager.</li>
-              <li>Wrote the audio manager.</li>
+              <li><strong>Two layers.</strong> An "above" layer holds things that block movement (player, boxes, walls). A "floor" layer holds tiles you stand on (arrows, pits, switches, goal). Each layer is a 2D array of tile types plus a matching array of GameObjects, so every rule check is a constant-time array lookup.</li>
+              <li><strong>Designer-friendly levels.</strong> Designers simply placed objects in the scene. On start, each object converts its world position into tile coordinates and registers itself with the grid, so no level data files were needed.</li>
             </ul>
 
+            <h4>Mechanics I built</h4>
+            <ul>
+              <li><strong>Pits:</strong> pushing a box into a pit fills it and turns it into walkable floor; walking into one plays a fall animation and ends the level.</li>
+              <li><strong>Conveyor arrows:</strong> on a timer, every arrow moves whatever stands on it one tile in its direction, including chains of arrows.</li>
+              <li><strong>Switches:</strong> pressure plates that rotate linked arrows 90° or turn them off while a box or the player stands on them, and undo it when released.</li>
+              <li><strong>Swipe controls:</strong> the swipe is normalized and only counts if it's clearly horizontal or vertical, which stopped diagonal swipes from moving the cat the wrong way.</li>
+              <li><strong>Step counter:</strong> counts only the player's own moves (not arrow rides) and saves the result for the level's score.</li>
+              <li>Scene manager and audio manager.</li>
+            </ul>
+
+            <h4>Core problem: the recursive push</h4>
+            <p>Every move in the game goes through one question: can this tile be pushed? If the next tile is empty, yes. If it's a wall, no. If it holds a box, the function calls itself on the tile behind that box, and so on down the line. When the answer comes back "yes", the chain moves from the far end back, so pushing one box or a row of five works with the same code.</p>
+            <p><em>My code, from GridSystem.cs (the east-direction version):</em></p>
+            <pre><code>//checking the object next to it in that direction
+public bool PushObjectToTheEast(int tileX, int tileY)
+{
+    //checking the above game object 
+    if (_aboveGroundObjectType[tileX, tileY] == AboveGroundType.none)
+    {
+        return true;
+    }
+    else if (_aboveGroundObjectType[tileX, tileY] == AboveGroundType.box)
+    {
+        int stepX = 1;
+        int stepY = 0;
+
+        bool didPushSuceed = GridSystem._instance.PushObjectToTheEast(tileX+stepX, tileY+stepY);
+
+        if (didPushSuceed)
+        {
+            PushAboveObjectIndirection(tileX, tileY,stepX,stepY);
+            return true;
+        }
+    }
+    else if (_aboveGroundObjectType[tileX, tileY] == AboveGroundType.wall)
+    {
+
+        return false;
+    }
+
+
+    return false;
+
+}</code></pre>
+
             <h4>Hardest problem</h4>
-            <p>Implementing the grid system, the heart of the game.</p>
+            <p>Conveyor arrows that push objects onto other arrows. If every arrow moved its object at the same moment, a box could move twice in one tick or two objects could collide. My fix: each tick, gather all arrows, drop the empty and switched-off ones, then resolve the rest in order so that every object moves at most one tile per tick.</p>
+
           </dialog>
         </article>
 
         <!-- ---------- GAME: E-JET ---------- -->
         <article class="reveal">
           <h3>E-JET</h3>
-          <p class="card-meta">2019 · Solo</p>
+          <p class="card-meta">2019 · Solo · rebuilt 2026</p>
           <iframe class="video"
             src="https://www.youtube.com/embed/mfz2f2s99vA"
             title="E-JET gameplay video"
@@ -112,7 +156,7 @@
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen></iframe>
-          <p>Escape from rockets for survival.</p>
+          <p>A one-touch jetpack game: dodge waves of rockets to survive.</p>
           <div class="card-actions">
             <a href="https://single-mark-desk.itch.io/e-jet" class="btn" target="_blank" rel="noopener">Play Game</a>
             <button class="btn btn-outline" type="button" data-open="ejet-breakdown">View breakdown</button>
@@ -123,17 +167,88 @@
             <h3>E-JET: Breakdown</h3>
 
             <h4>Goal</h4>
-            <p>A one-touch arcade game about surviving homing rockets.</p>
+            <p>A one-touch arcade survival game: hold to fly your jetpack, release to fall, and dodge waves of rockets for as long as your fuel lasts. First made in 2019; in 2026 I rebuilt the code in Unity 6 with modern patterns.</p>
 
             <h4>My role</h4>
-            <p>Solo: code, 2D art, music.</p>
+            <p>Solo: all code in Unity C#, 2D art in Inkscape, music in Bosca Ceoil. I wrote both the original and the 2026 rebuild myself.</p>
 
             <h4>Systems I built</h4>
             <ul>
-              <li>Wrote all gameplay code in Unity C#.</li>
-              <li>Made the 2D art assets in Inkscape.</li>
-              <li>Made the music in Bosca Ceoil.</li>
+              <li><strong>Jetpack state machine:</strong> Grounded, Thrusting and Falling states, with fuel that drains while flying and refills on the ground.</li>
+              <li><strong>Rocket waves:</strong> a spawner that runs four hand-timed phases, each faster and denser than the last.</li>
+              <li><strong>Object pooling:</strong> rockets are reused instead of created and destroyed, so hundreds of rockets don't cause slowdowns.</li>
+              <li><strong>Enemy types:</strong> straight rockets (speed set in a ScriptableObject), dashing rockets that burst forward then glide, circling firework rockets, pushers that shove the player back, poles and moving platforms.</li>
+              <li><strong>Crash event:</strong> any enemy raises one <code>PlayerCrashed</code> event and a game-over handler listens for it, so enemies don't need to know about UI or audio.</li>
+              <li>Danger warnings, score counter, tutorial level, pause menu, settings and audio manager.</li>
+              <li>Input through Unity's new Input System, so mouse and touch use the same code.</li>
             </ul>
+
+            <h4>Core problem: the jetpack state machine</h4>
+            <p>The whole game is one button, so the jetpack has to feel exactly right. I split it into three states. <code>Update</code> reads input and ground contact each frame and decides whether to change state; every change goes through one <code>ChangeState</code> function, which also turns the thrust effect on or off. The physics runs separately in <code>FixedUpdate</code>, so flight feels the same at any frame rate.</p>
+            <p><em>My code, from jetpacker.cs:</em></p>
+            <pre><code>// ----- Decide the state (every frame) -----
+void Update()
+{
+    bool grounded = Physics2D.OverlapCircle(freepos.position, checkRadius, whatisground);
+    bool wantsThrust = thrust.IsPressed() &amp;&amp; fill.fillAmount &gt; 0;
+
+    switch (state)
+    {
+        case State.Grounded:
+            loadingbar.instance.increasefuel();
+            if (wantsThrust)
+                ChangeState(State.Thrusting);
+            break;
+
+        case State.Thrusting:
+            loadingbar.instance.decreasefuel();
+            if (!wantsThrust)
+                ChangeState(grounded ? State.Grounded : State.Falling);
+            break;
+
+        case State.Falling:
+            if (grounded)
+                ChangeState(State.Grounded);
+            else if (wantsThrust)
+                ChangeState(State.Thrusting);
+            break;
+    }
+}
+
+// ----- One place where every state change happens -----
+void ChangeState(State next)
+{
+    Debug.Log($&quot;Jetpack: {state} -&gt; {next}&quot;);
+    state = next;
+    burst.SetActive(state == State.Thrusting);   // enter action
+}
+
+// ----- Physics on the fixed clock (Lesson 1) -----
+void FixedUpdate()
+{
+    rb.linearVelocity = (state == State.Thrusting ? Vector2.up : Vector2.down) * jumpforce;
+
+    if (ispushed)
+        rb.AddForce(new Vector2(-3f, 0f), ForceMode2D.Impulse);
+}</code></pre>
+
+            <h4>Hardest problem: the circling firework rocket</h4>
+            <p>I wanted a rocket that flies in, loops around a point and then flies back out, which is hard to do with plain velocity. When the rocket reaches a trigger marker, it switches to circle mode: each frame it increases an angle, uses <code>Sin</code> and <code>Cos</code> to place itself on a circle around a fixed point, and rotates its sprite to match. When the loop is finished, it resets and flies back the other way.</p>
+            <p><em>My code, from fireworks.cs:</em></p>
+            <pre><code>public void changerotation()
+{
+    currentAngle += angularSpeed * Time.deltaTime;
+    float x = -Mathf.Sin(currentAngle);
+    float y = -Mathf.Cos(currentAngle);
+    Vector2 offset= new Vector2(x , y)*circleRad;
+    transform.position = fixedPoint+offset;
+    transform.rotation = Quaternion.Euler(0, 0,-currentAngle*60);
+    if (currentAngle &gt; circleRad+1)
+    {
+        currentAngle = 0;
+        change_direction = false;
+    }
+}</code></pre>
           </dialog>
         </article>
 
@@ -188,7 +303,7 @@
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen></iframe>
-          <p>A 2.5D maze game</p>
+          <p>A 2.5D maze ball adventure: aim, charge and bounce the ball to the goal.</p>
           <div class="card-actions">
             <a href="https://single-mark-desk.itch.io/rebound" class="btn" target="_blank" rel="noopener">Play Game</a>
             <button class="btn btn-outline" type="button" data-open="rebound-breakdown">View breakdown</button>
@@ -199,18 +314,92 @@
             <h3>REBOUND: Breakdown</h3>
 
             <h4>Goal</h4>
-            <p>A 2.5D maze ball adventure game.</p>
+            <p>A 2.5D maze ball adventure game. You aim with the mouse, charge a shot and launch the ball, bouncing it off walls through mazes to reach the goal.</p>
 
             <h4>My role</h4>
-            <p>Programmer in a team of 2.</p>
+            <p>Programmer in a team of 2: I wrote all the gameplay code in Unity C#.</p>
 
             <h4>Systems I built</h4>
             <ul>
-              <li>Player movement and respawn.</li>
-              <li>Checkpoint system.</li>
-              <li>Upgrade system: while the game is paused, the player spends collected orbs on upgrades.</li>
-              <li>Settings menu, scene manager and audio manager.</li>
+              <li><strong>Charge-and-launch shot:</strong> hold Space and a power meter swings up and down; release to launch the ball with a physics impulse.</li>
+              <li><strong>Laser aim guide:</strong> a line that previews the shot and reflects off mirrors.</li>
+              <li><strong>Bouncing and level objects:</strong> walls that reflect the ball's velocity, stone walls that stop it, breakable walls, deadly obstacles, portals, and attractor/repulsor zones.</li>
+              <li><strong>Respawn and checkpoints:</strong> checkpoints save the ball's position; after a crash, a new ball spawns there (or at the start) and is re-linked to the power meter, laser and score.</li>
+              <li><strong>Upgrade system:</strong> while paused, spend collected orbs on a longer aim laser or a stronger launch, up to 3 levels each, with the cost rising each time.</li>
+              <li><strong>Camera:</strong> follows the ball within the level bounds, and pans to the finish at the start of each level so you can plan your route.</li>
+              <li>Level unlocking, settings menu, scene manager and audio manager.</li>
             </ul>
+
+            <h4>Core problem: the charge-and-launch shot</h4>
+            <p>Every level is played through one action, so the shot had to feel right. While Space is held, the power meter fills and empties in a loop, and the launch force follows it. On release, the ball gets a single impulse in the aimed direction and the meter resets. The force multiplier comes from the upgrade system, so buying a launch upgrade makes every shot stronger.</p>
+            <p><em>My code, from Sphere.cs:</em></p>
+            <pre><code>public void Add_Force()
+{
+    if (is_released &amp;&amp; is_auto_lock)
+        Tune_the_force();
+    else if (!is_auto_lock)
+    {
+        rb.AddForce(transform.forward*(float)force_amount,ForceMode.Impulse);
+        is_auto_lock = true;
+        Fill_Amount.fillAmount = 0.5f;
+        force_amount = 0;
+    }
+}
+public void Tune_the_force()
+{
+    // Tuning the force from 0 to 1 and 1 to 0.
+    if (Fill_Amount.fillAmount &lt; 1 &amp;&amp; increase_force)
+    {
+        Fill_Amount.fillAmount += Time.deltaTime;
+        force_amount = Fill_Amount.fillAmount*Force_index+3;
+    }   
+    else
+        increase_force = false;
+
+    if (Fill_Amount.fillAmount&gt;0 &amp;&amp; !increase_force)
+    {
+        Fill_Amount.fillAmount -= Time.deltaTime;
+        force_amount = Fill_Amount.fillAmount*Force_index+3;
+    }  
+    else
+        increase_force = true;
+
+}</code></pre>
+
+            <h4>Hardest problem: the laser reflecting off mirrors</h4>
+            <p>The aim line had to bounce off mirrors to show where the ball would go. I solved it with a recursive raycast: cast a ray from the ball; if it hits a mirror, reflect the direction with <code>Vector3.Reflect</code> using the surface normal and cast again from the hit point. Each point is added to a list that a LineRenderer draws, so the line can bounce any number of times.</p>
+            <p><em>My code, from Laser_Beam.cs:</em></p>
+            <pre><code>//Casting a ray from the sphere 
+void Cast_Ray(Vector3 pos,Vector3 dir,LineRenderer laser,int length)
+{
+    laserIndices.Add(pos);
+
+    Ray ray = new Ray(pos, dir);
+    RaycastHit hit;
+
+    if(Physics.Raycast(ray,out hit,5,1))
+    {
+        check_Hit(hit, dir, laser,length);
+    }
+    else
+    {
+        laserIndices.Add(ray.GetPoint(length));
+
+        Update_Laser();
+    }
+}
+
+void check_Hit(RaycastHit hitInfo,Vector3 direction,LineRenderer laser,int length)
+{
+    if(hitInfo.collider.gameObject.tag==&quot;Mirror&quot;)
+    {
+        Vector3 pos = hitInfo.point;
+        Vector3 dir = Vector3.Reflect(direction,hitInfo.normal);
+
+        Cast_Ray(pos, dir, laser,length);
+    }
+
+}</code></pre>
           </dialog>
         </article>
       </div>
